@@ -112,7 +112,7 @@ export const useMissedAppointments = (): UseCountAppointmentsResult => {
   };
 };
 
-export const usePendingAppointments = (options: PaginationOptions) => {
+export const usePendingAppointments = (options: PaginationOptions & { skip?: boolean }) => {
   const variables = {
     pageIndex: options.pageIndex ?? 0,
     pageLimit: options.pageLimit ?? 10,
@@ -124,8 +124,8 @@ export const usePendingAppointments = (options: PaginationOptions) => {
   const { data, loading, error, refetch, fetchMore } = useQuery(GET_PENDING_APPOINTMENTS, {
     variables,
     fetchPolicy: 'cache-first',
-    //fetchPolicy: 'cache-and-network',
     notifyOnNetworkStatusChange: true, 
+    skip: options.skip ?? false,
   });
 
   return {
@@ -139,7 +139,7 @@ export const usePendingAppointments = (options: PaginationOptions) => {
 };
 
 
-export const useUpcomingAppointments = (options: PaginationOptions) => {
+export const useUpcomingAppointments = (options: PaginationOptions & { skip?: boolean }) => {
   const variables = {
     pageIndex: options.pageIndex ?? 0,
     pageLimit: options.pageLimit ?? 10,
@@ -152,6 +152,7 @@ export const useUpcomingAppointments = (options: PaginationOptions) => {
     variables,
     fetchPolicy: 'cache-first',
     notifyOnNetworkStatusChange: true, 
+    skip: options.skip ?? false,
   });
 
   return {
@@ -165,12 +166,12 @@ export const useUpcomingAppointments = (options: PaginationOptions) => {
 };
 
 
-export const usePastAppointments = (options: PaginationOptions) => {
+export const usePastAppointments = (options: PaginationOptions & { skip?: boolean }) => {
   const variables = {
     pageIndex: options.pageIndex ?? 0,
     pageLimit: options.pageLimit ?? 10,
     sortActive: options.sortActive ?? 'start',
-    sortDirection: options.sortDirection ?? 'DESC',
+    sortDirection: options.sortDirection ?? 'ASC',
     filterInput: options.filterInput ?? null,
   };
 
@@ -178,6 +179,7 @@ export const usePastAppointments = (options: PaginationOptions) => {
     variables,
     fetchPolicy: 'cache-first',
     notifyOnNetworkStatusChange: true, 
+    skip: options.skip ?? false,
   });
 
   return {
@@ -195,7 +197,8 @@ export const useAcceptAppointment = () => {
   const [mutate, { loading, error, data }] = useMutation(ACCEPT_APPOINTMENT, {
     refetchQueries: 
       [
-        'GetUpcomingAppointments', 
+        'GetPendingAppointments',
+        //'GetUpcomingAppointments', 
       ],
     awaitRefetchQueries: true,
     update: (cache, { data }, { variables }) => {

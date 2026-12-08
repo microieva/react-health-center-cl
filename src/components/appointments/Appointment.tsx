@@ -289,7 +289,7 @@ export const Appointment = ({
         onClick={onAcceptAppointment}
         className="min-w-[60%] text-center gap-2 text-sm bg-transparent text-accent-purple hover:bg-accent-purple hover:text-primary-white"
       >
-        {acceptLoading && <CircularProgress color="inherit" size={14} />} Accept Appointment
+        {acceptLoading && <CircularProgress color="inherit" size={16} />} Accept Appointment
       </ButtonPrimary>
     )}
   </div>

@@ -49,7 +49,7 @@ export const client = new ApolloClient({
       Query: {
         fields: {
           pendingAppointments: {
-            keyArgs: false, 
+            keyArgs: ['filterInput', 'pageLimit'], 
             merge(existing, incoming) {
               if (!existing) return incoming;
               if (!incoming) return existing;
@@ -60,7 +60,7 @@ export const client = new ApolloClient({
             },
           },
           upcomingAppointments: {
-            keyArgs: false,
+            keyArgs: ['filterInput', 'pageLimit'],
             merge(existing, incoming) {
               if (!existing) return incoming;
               if (!incoming) return existing;
@@ -71,7 +71,7 @@ export const client = new ApolloClient({
             },
           },
           pastAppointments: {
-            keyArgs: false,
+            keyArgs: ['filterInput', 'pageLimit'],
             merge(existing, incoming) {
               if (!existing) return incoming;
               if (!incoming) return existing;

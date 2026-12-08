@@ -1,76 +1,24 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Box } from '@mui/material';
-import {
-  usePendingAppointments,
-  usePastAppointments,
-  useUpcomingAppointments
-} from '../hooks/useAppointments';
-import { StepperContent } from '../components/appointments/StepperContent';
 import { useAuth } from '../utils/AuthProvider';
 import { CalendarPlus } from 'lucide-react';
 import { PageFooter } from '../components/PageFooter';
+import { PageContentWrapper } from '../components/PageContentWrapper';
 
-type ViewType = 'pending' | 'upcoming' | 'past';
+export type ViewType = 'pending' | 'upcoming' | 'past';
 
 export const AppointmentsPage = () => {
   const [view, setView] = useState<ViewType>('pending');
   const [pageIndex, setPageIndex] = useState(0);
   const { currentUser } = useAuth();
   const title = 'My Appointments';
-  const pageLimit = 10;
   const listRef = useRef<HTMLDivElement>(null);
-  const [hasMore, setHasMore] = useState(true);
-
-  const pending = usePendingAppointments({ pageIndex, pageLimit, filterInput:null });
-  const upcoming = useUpcomingAppointments({ pageIndex, pageLimit, filterInput:null });
-  const past = usePastAppointments({ pageIndex, pageLimit, filterInput:null });
-
-  const getCurrentData = () => {
-    switch (view) {
-      case 'pending': return pending;
-      case 'upcoming': return upcoming;
-      case 'past': return past;
-      default: return pending;
-    }
-  };
-  const current = getCurrentData();
 
   const handleViewChange = (newView: ViewType) => {
     setView(newView);
     setPageIndex(0);
   };
 
-  const handleLoadMore = async (selectedName: string | null) => {
-    const nextPageIndex = pageIndex + 1;
-    setPageIndex(nextPageIndex);
-    try {
-      switch (view) {
-        case 'pending':
-          await pending.fetchMore({
-            variables: { pageIndex: nextPageIndex, pageLimit, filterInput: selectedName },
-          });
-          break;
-        case 'upcoming':
-          await upcoming.fetchMore({
-            variables: { pageIndex: nextPageIndex, pageLimit, filterInput: selectedName },
-          });
-          break;
-        case 'past':
-          await past.fetchMore({
-            variables: { pageIndex: nextPageIndex, pageLimit, filterInput: selectedName },
-          });
-          break;
-      }
-    } catch (error) {
-      console.error('Failed to load more appointments:', error);
-    }
-  };
-
-  useEffect(() => {
-    const totalFetchedItems = current.data.slice.length;
-    const expectedItems = current.data.length;
-    setHasMore(totalFetchedItems < expectedItems);
-  }, [pageIndex, pageLimit, current.data.slice.length]);
 
   return (
     <div className="max-w-7xl mx-auto p-4 md:p-6 min-h-screen relative">
@@ -103,7 +51,7 @@ export const AppointmentsPage = () => {
       </div>
     <Box ref={listRef} sx={{ maxWidth: 1200, mx: 'auto', mb:8 }}>
       {/* View Tabs */}
-      <Box sx={{  display: 'flex', gap: 1, borderBottom: '0.5px solid var(--color-primary-medium-gray)', pb: 4 }}>
+      <Box sx={{  display: 'flex', gap: 1, borderBottom: '0.5px solid var(--color-primary-medium-gray)', py: 2 }}>
         {(['pending', 'upcoming', 'past'] as ViewType[]).map((viewType) => (
           <button
             key={viewType}
@@ -119,14 +67,7 @@ export const AppointmentsPage = () => {
           </button>
         ))}
       </Box>
-
-      <StepperContent
-        view={view}
-        data={current.data}
-        isLoading={current.loading}
-        onLoadMore={handleLoadMore}
-        hasMore={hasMore}
-      />
+      <PageContentWrapper view={view} pageIndex={pageIndex}/>
     </Box>
     <div className="absolute bottom-0 left-0 w-full">
       <PageFooter role={currentUser!.userRole} />

@@ -20,23 +20,26 @@ const getDateStatusColor = (timestamp?: string): StatusColor => {
   const diffInMs = date.getTime() - now.getTime();
   const diffInDays = diffInMs / (1000 * 60 * 60 * 24);
 
-  // Upcoming - more than 1 day in the future
-  if (diffInDays > 1) {
-    return {
-      background: 'var(--color-accent-purple)',
-      text: 'var(--color-primary-light-gray)',
-      border: 'var(--color-accent-purple-border)',
-      statusLabel: 'upcoming'
-    };
-  }
-
-  // Today - within the next 24 hours
-  if (diffInDays >= 0 && diffInDays <= 1) {
+  if (
+    !Number.isNaN(date.getTime()) &&
+    date.getMonth() === now.getMonth() &&
+    date.getDate() === now.getDate()
+  ) {
     return {
       background: '#dcfce7',
       text: '#166534',
       border: '#86efac',
       statusLabel: 'today'
+    };
+  }
+
+  // Upcoming - more than 1 day in the future
+  if (diffInDays >0) {
+    return {
+      background: 'var(--color-accent-purple)',
+      text: 'var(--color-primary-light-gray)',
+      border: 'var(--color-accent-purple-border)',
+      statusLabel: 'upcoming'
     };
   }
 

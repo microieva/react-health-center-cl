@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { upperFirst } from 'lodash-es';
 import {
   Stepper,
@@ -179,13 +179,14 @@ export const StepperContent: React.FC<StepperContentProps> = ({
 }) => {
   let globalIndex = 0;
   const { currentUser } = useAuth();
-  const [appointments, setAppointments] = useState<PagedResponse<AppointmentData>>(data);
+  
   const [selectedName, setSelectedName] = useState<string | null>(null);
   const [selectedAppointment, setSelectedAppointment] = useState<AppointmentData | null>(null);
   const { acceptAppointment, isSuccess } = useAcceptAppointment();
   const [openMonths, setOpenMonths] = useState<Set<string>>(new Set());
   const [openWeeks, setOpenWeeks] = useState<Set<string>>(new Set());
   const [openDays, setOpenDays] = useState<Set<string>>(new Set());
+  const [appointments, setAppointments] = useState<PagedResponse<AppointmentData>>(data);
 
   const toggleSet = (
     setter: React.Dispatch<React.SetStateAction<Set<string>>>,
@@ -236,13 +237,23 @@ export const StepperContent: React.FC<StepperContentProps> = ({
     return { months, weeks, days };
   };
 
+  const prevViewRef = useRef(view);
+
   useEffect(() => {
-    setAppointments(data);
+    if (prevViewRef.current !== view) {
+      setAppointments(data);
+      prevViewRef.current = view;
+    } else {
+      setAppointments((prev) => {
+        return data.slice.length >= prev.slice.length ? data : prev;
+      });
+    }
   }, [data, view]);
 
   useEffect(() => {
     if (isSuccess) {
       setSelectedAppointment(null);
+      setAppointments(data)
     }
   }, [isSuccess]);
 
@@ -273,11 +284,11 @@ export const StepperContent: React.FC<StepperContentProps> = ({
     return <CalendarToday />;
   };
 
-  if (isLoading && appointments.length === 0) {
+  if (isLoading && data.length === 0) {
     return <AppointmentsSkeleton />;
   }
 
-  if (!isLoading && appointments.length === 0) {
+  if (!isLoading && data.length === 0) {
     return (
       <NoAppointmentsView
         text={
@@ -328,7 +339,7 @@ export const StepperContent: React.FC<StepperContentProps> = ({
       acceptedStart != null &&
       acceptedStart < cachedNextStart;
 
-    const response = await acceptAppointment(selectedAppointment?.id as number);
+    const response = await acceptAppointment(selectedAppointment!.id);
     if (response?.success) {
       setSelectedAppointment(null);
       if (refetchNextAppointment) {
@@ -880,7 +891,7 @@ export const StepperContent: React.FC<StepperContentProps> = ({
         <Box sx={{ display: 'flex', justifyContent: 'center', mt: 3, mb: 2 }}>
           <Button
             variant="outlined"
-            onClick={() => onLoadMore(selectedName)}
+            onClick={()=>onLoadMore(selectedName)}
             disabled={isLoading}
             startIcon={
               isLoading ? <CircularProgress size={16} color="inherit" /> : <ExpandMore />
